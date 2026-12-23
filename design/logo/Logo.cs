@@ -18,7 +18,7 @@ static class Logo
     static void Main(string[] args)
     {
         string dir = args.Length > 0 ? args[0] : ".";
-        Sheet(Path.Combine(dir, "final.png"), new string[] { "Final: B1, frosted Bloom pane over the covered desktop" },
+        Sheet(Path.Combine(dir, "final.png"), new string[] { "Final: flat Bloom pane over the covered desktop (from B1)" },
             new Painter[] { Icons.Paint });
         Sheet(Path.Combine(dir, "concepts.png"),
             new string[] {

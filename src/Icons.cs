@@ -4,9 +4,9 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
 
-// The logo, drawn at runtime: a dark square (the covered desktop) with a frosted blue pane over
-// it (a Mica window, still tinted by the real wallpaper). Off: the back square shows the
-// wallpaper too. The blues are from Bloom, Windows 11's default dark wallpaper.
+// The logo, drawn at runtime in flat colors: a dark square (the covered desktop) with a blue
+// pane over it (a Mica window, still tinted by the real wallpaper). Off: the back square shows
+// the wallpaper's deeper blue. The blues are from Bloom, Windows 11's default dark wallpaper.
 // design\logo\logo.cmd draws the same icon into preview sheets and assets\app.ico (the exe's icon).
 static class Icons
 {
@@ -38,7 +38,9 @@ static class Icons
         return b;
     }
 
-    const int Frost = 60; // white over the pane's blues: higher is paler, more like Mica
+    static readonly Color Cover = Color.FromArgb(0x3A, 0x3A, 0x3A);     // back square, on
+    static readonly Color Wallpaper = Color.FromArgb(0x1A, 0x4C, 0xD0); // back square, off: Bloom's royal blue
+    static readonly Color Pane = Color.FromArgb(0x5C, 0x9D, 0xFF);      // front pane: Bloom's bright blue
 
     public static void Paint(Graphics g, float s, bool on)
     {
@@ -47,21 +49,20 @@ static class Icons
         RectangleF front = new RectangleF(m + w / 2, m + w / 2, w, w); // its corner on the back square's center
 
         using (GraphicsPath p = Draw.Round(back, rad))
-        using (Brush b = on ? (Brush)new LinearGradientBrush(back, Color.FromArgb(0x5A, 0x5A, 0x5A), Color.FromArgb(0x10, 0x10, 0x10), 45f) : Bloom(back))
+        using (SolidBrush b = new SolidBrush(on ? Cover : Wallpaper))
             g.FillPath(b, p);
 
-        RectangleF fr = new RectangleF(front.X + stroke / 2, front.Y + stroke / 2, front.Width - stroke, front.Height - stroke);
-        using (GraphicsPath p = Draw.Round(fr, rad))
-        {
-            using (Brush b = Bloom(front)) g.FillPath(b, p);
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(Frost, 0xFF, 0xFF, 0xFF))) g.FillPath(b, p);
-            using (Pen pen = new Pen(Color.FromArgb(230, 0xFF, 0xFF, 0xFF), stroke)) g.DrawPath(pen, p); // glass edge
-            using (GraphicsPath o = Draw.Round(RectangleF.Inflate(fr, stroke, stroke), rad + stroke))
-            using (Pen pen = new Pen(Color.FromArgb(90, 0, 0, 0), stroke)) g.DrawPath(pen, o); // keeps the edge visible on light backgrounds
-        }
+        // The pane, with a thin dark outline just outside it that keeps it apart from the back
+        // square and from light backgrounds. (Antialiased paths only: a Region fill is jagged.)
+        using (GraphicsPath p = Draw.Round(front, rad))
+        using (SolidBrush b = new SolidBrush(Pane))
+            g.FillPath(b, p);
+        using (GraphicsPath o = Draw.Round(RectangleF.Inflate(front, stroke / 2, stroke / 2), rad + stroke / 2))
+        using (Pen pen = new Pen(Color.FromArgb(90, 0, 0, 0), stroke)) g.DrawPath(pen, o);
     }
 
-    // Bloom's colors: pale blue into bright blue, royal blue and deep navy.
+    // Bloom's colors as a gradient: pale blue into bright blue, royal blue and deep navy.
+    // The logo is flat now; the concepts in design\logo still use this.
     public static Brush Bloom(RectangleF r)
     {
         LinearGradientBrush b = new LinearGradientBrush(r, Color.Black, Color.Black, 45f);
