@@ -34,6 +34,9 @@ so apps keep their color tint on a desktop that looks different.
   window, which is dimmed meanwhile (`Draw.Modal`); there is no separate message box window.
 - `src/Draw.cs`: drawing helpers. On Mica every control draws with GDI+ into a premultiplied
   32-bit buffer and copies it to the window, because plain GDI can't draw alpha.
+- `src/Text.cs`: text with DirectWrite (as WinUI draws it) through a software Direct2D DC render
+  target, called through COM vtables. `Draw.Text`/`Draw.Wrapped` queue text during a paint and
+  `Draw.Buffered` draws it last; GDI+ text is the fallback. Fonts: Segoe UI Variable (`Draw.UiFont`).
 - `src/Picture.cs`: image loading (EXIF orientation) and fill-and-crop scaling.
 - `src/Settings.cs`: `%APPDATA%\MicaColorChanger\settings.txt` with `color=#RRGGBB` and `image=<path>`.
 - `src/Startup.cs`: Start with Windows via `HKCU\...\CurrentVersion\Run`.
