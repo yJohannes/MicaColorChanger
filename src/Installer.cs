@@ -140,7 +140,7 @@ static class Installer
             FileVersionInfo v = FileVersionInfo.GetVersionInfo(Exe);
             k.SetValue("DisplayName", Program.Name);
             k.SetValue("DisplayVersion", v.ProductVersion);
-            k.SetValue("Publisher", "Johannes");
+            k.SetValue("Publisher", "yJohannes");
             k.SetValue("DisplayIcon", Exe + ",0");
             k.SetValue("InstallLocation", Folder);
             k.SetValue("UninstallString", "\"" + Exe + "\" /uninstall");
