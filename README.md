@@ -21,7 +21,8 @@ rights needed. It uses about 2 MB of memory and no CPU while idle.
 
 ## Use
 
-Download `MicaColorChanger.exe` from the Releases page and run it. The exe isn't signed, so
+Download `MicaColorChanger.exe` from the
+[Releases page](https://github.com/yJohannes/MicaColorChanger/releases) and run it. The exe isn't signed, so
 Windows may show "Windows protected your PC" the first time: choose More info, then Run anyway.
 
 It offers to install itself: it's copied to `%LOCALAPPDATA%\Programs\Mica Color Changer` and
