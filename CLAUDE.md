@@ -7,7 +7,7 @@ so apps keep their color tint on a desktop that looks different.
 ## Build and run
 
 - `build.cmd` builds `MicaColorChanger.exe` from `src\*.cs` with the C# compiler included in Windows,
-  with `app.ico` as the exe's icon.
+  with `assets\app.ico` as the exe's icon.
 - Running the exe turns the cover on, opens the window and adds the tray icon.
   Running it again while it runs only opens the window of the running copy.
 - `MicaColorChanger.exe /tray` (used by Start with Windows) starts without the window.
@@ -41,7 +41,7 @@ so apps keep their color tint on a desktop that looks different.
 - `src/Icons.cs`: the logo, drawn at runtime (tray on/off, window). A dark square (the covered
   desktop) under a frosted pane in the blues of Bloom, Windows 11's dark wallpaper (a Mica window).
 - `design/logo/`: `logo.cmd` draws `final.png` (the logo from `Icons.Paint`), `concepts.png` (every
-  idea tried, in `Logo.cs`) and `app.ico`. After changing `Icons.cs`, run it, then `build.cmd`.
+  idea tried, in `Logo.cs`) and `assets\app.ico`. After changing `Icons.cs`, run it, then `build.cmd`.
 - `src/MainWindow.cs`, `Toggle.cs`, `FlatButton.cs`, `ColorPicker.cs`, `Theme.cs`:
   the window, drawn in Windows 11 Settings style with a tall (48 px) custom title bar and a
   Mica backdrop; follows light/dark mode, accent color and per-monitor DPI.

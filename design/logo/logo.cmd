@@ -1,5 +1,5 @@
 @echo off
-rem Draws final.png and concepts.png here, and app.ico (the exe's icon) in the repo root,
+rem Draws final.png and concepts.png here, and ..\..\assets\app.ico (the exe's icon),
 rem from src\Icons.cs (the real logo) and Logo.cs (the concepts). Run build.cmd afterwards.
 setlocal
 cd /d "%~dp0"

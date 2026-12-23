@@ -46,7 +46,7 @@ Run `build.cmd`. It uses the C# compiler that ships with Windows (.NET Framework
 there is nothing to install.
 
 The logo is drawn in code (`src/Icons.cs`). After changing it, run `design\logo\logo.cmd` to
-redraw the preview sheets and `app.ico`, then `build.cmd`.
+redraw the preview sheets and `assets\app.ico`, then `build.cmd`.
 
 ## Release
 

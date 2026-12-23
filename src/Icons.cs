@@ -7,7 +7,7 @@ using System.Windows.Forms;
 // The logo, drawn at runtime: a dark square (the covered desktop) with a frosted blue pane over
 // it (a Mica window, still tinted by the real wallpaper). Off: the back square shows the
 // wallpaper too. The blues are from Bloom, Windows 11's default dark wallpaper.
-// design\logo\logo.cmd draws the same icon into preview sheets and app.ico (the exe's icon).
+// design\logo\logo.cmd draws the same icon into preview sheets and assets\app.ico (the exe's icon).
 static class Icons
 {
     public static Icon On, Off, App;

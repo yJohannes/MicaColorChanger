@@ -10,7 +10,7 @@ using System.IO;
 // (the real logo, also drawn by the app at runtime) and writes:
 //   final.png    the logo (Icons.Paint) on and off, at tray to large sizes, on dark and light
 //   concepts.png every idea tried on the way there, kept for later tweaks
-//   ..\..\app.ico the exe's icon, from Icons.Paint (on), 16 to 256 px
+//   ..\..\assets\app.ico the exe's icon, from Icons.Paint (on), 16 to 256 px
 static class Logo
 {
     delegate void Painter(Graphics g, float s, bool on);
@@ -35,7 +35,7 @@ static class Logo
                 delegate(Graphics g, float s, bool on) { BloomPane(g, s, on, 60); },
                 delegate(Graphics g, float s, bool on) { BloomPane(g, s, on, 120); },
                 delegate(Graphics g, float s, bool on) { BloomPane(g, s, on, 0); } });
-        WriteIcon(Path.Combine(dir, Path.Combine("..", Path.Combine("..", "app.ico"))), new int[] { 16, 20, 24, 32, 40, 48, 64, 256 });
+        WriteIcon(Path.Combine(dir, Path.Combine("..", Path.Combine("..", Path.Combine("assets", "app.ico")))), new int[] { 16, 20, 24, 32, 40, 48, 64, 256 });
     }
 
     // ---- Sheets ----
