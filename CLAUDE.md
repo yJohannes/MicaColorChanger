@@ -11,7 +11,9 @@ so apps keep their color tint on a desktop that looks different.
 - Running the exe turns the cover on, opens the window and adds the tray icon.
   Running it again while it runs only opens the window of the running copy.
 - A copy that isn't installed offers to install itself (`src/Installer.cs`). If the app is
-  installed, any other copy opens the installed one instead, updating it first when newer.
+  installed, any other copy opens the installed one instead, updating it first when newer
+  (a higher version, or the same version with a different, later-built file: so running a fresh
+  build updates the installed copy).
   `/installed` (after installing) and `/uninstall` (from Settings > Apps) are the other arguments.
 - `MicaColorChanger.exe /tray` (used by Start with Windows) starts without the window.
 - Exit MicaColorChanger (tray menu or window) before rebuilding, or the exe is locked.
@@ -103,7 +105,7 @@ Confirmed on Windows 11 (build 26300, single 2880×1800 monitor at 200%):
 - [x] Survives an Explorer restart (cover, Alt+Tab and tray icon)
 - [x] Color and image pickers, fill-and-crop, fallback to color, settings remembered
 - [x] Install, opening the installed copy from another copy, uninstall from Settings > Apps
-- [ ] Update by running a newer copy
+- [x] Update by running a newer copy
 - [ ] Survives a resolution change
 - [ ] Covers all monitors, including mixed DPI
 - [ ] Older desktop layout (Windows 10, Windows 11 before 24H2)

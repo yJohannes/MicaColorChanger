@@ -52,8 +52,25 @@ static class Installer
     {
         Version installed = Installed;
         if (installed == null) return false;
-        if (Mine > installed && !Install(true)) return false; // couldn't update: run this copy instead
+        if (Newer(installed) && !Install(true)) return false; // couldn't update: run this copy instead
         try { Process.Start(Exe, Quote(args)); return true; }
+        catch (Exception) { return false; }
+    }
+
+    // A higher version, or the same version built later (a new build while developing; release
+    // downloads of one version are identical, so they just open the installed app).
+    static bool Newer(Version installed)
+    {
+        if (Mine != installed) return Mine > installed;
+        try
+        {
+            string me = Application.ExecutablePath;
+            if (File.GetLastWriteTimeUtc(me) <= File.GetLastWriteTimeUtc(Exe)) return false;
+            byte[] a = File.ReadAllBytes(me), b = File.ReadAllBytes(Exe);
+            if (a.Length != b.Length) return true;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return true;
+            return false;
+        }
         catch (Exception) { return false; }
     }
 

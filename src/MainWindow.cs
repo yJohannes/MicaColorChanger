@@ -84,8 +84,9 @@ class MainWindow : Form
         Sync();
         Screen screen = Screen.FromPoint(Cursor.Position);
         Relayout(Native.DpiOf(screen));
+        // Centered across, and nearer the top: a quarter of the free height above, the rest below.
         Rectangle wa = screen.WorkingArea;
-        Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
+        Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + Math.Max(0, wa.Height - Height) / 4);
     }
 
     public void Sync()
@@ -240,9 +241,9 @@ class MainWindow : Form
         ApplyFrame();
         Native.SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020); // FRAMECHANGED: drop the title bar
 
-        Point center = new Point(Left + Width / 2, Top + Height / 2);
+        int centerX = Left + Width / 2; // keep it centered across and its top where it is
         Relayout((int)Native.GetDpiForWindow(Handle));
-        Location = new Point(center.X - Width / 2, center.Y - Height / 2);
+        Location = new Point(centerX - Width / 2, Top);
     }
 
     protected override void OnActivated(EventArgs e)
