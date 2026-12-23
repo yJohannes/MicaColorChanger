@@ -3,14 +3,20 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Windows.Forms;
 
 // Drawing for the window. On Mica, transparent pixels let the backdrop through, but plain GDI
 // can't draw alpha, so everything is drawn with GDI+ into a premultiplied 32-bit buffer that
 // is then copied to the window as is.
 static class Draw
 {
-    public static void Buffered(Graphics target, int w, int h, Action<Graphics> paint)
+    // While a Dialog is open, everything else is drawn under this smoke (WinUI's SmokeFillColorDefault).
+    public static Control Modal;
+    public static readonly Color Smoke = Color.FromArgb(0x4D, 0, 0, 0);
+
+    public static void Buffered(Control owner, Graphics target, int w, int h, Action<Graphics> paint)
     {
+        bool dim = Modal != null && owner != Modal && !Modal.Contains(owner);
         if (w <= 0 || h <= 0) return;
         IntPtr hdc = target.GetHdc();
         try
@@ -28,6 +34,7 @@ static class Draw
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; // ClearType can't be drawn with alpha
                 paint(g);
+                if (dim) using (SolidBrush s = new SolidBrush(Smoke)) g.FillRectangle(s, 0, 0, w, h);
             }
             Native.BitBlt(hdc, 0, 0, w, h, mem, 0, 0, 0x00CC0020); // SRCCOPY keeps the alpha
             Native.SelectObject(mem, old);

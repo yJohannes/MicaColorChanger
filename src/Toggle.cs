@@ -51,7 +51,7 @@ class Toggle : Control
     protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
     protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
 
-    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(e.Graphics, Width, Height, Render); }
+    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(this, e.Graphics, Width, Height, Render); }
 
     void Render(Graphics g)
     {

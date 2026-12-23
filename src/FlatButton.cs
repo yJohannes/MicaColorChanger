@@ -5,7 +5,8 @@ using System.Windows.Forms;
 
 // A Windows 11-style button on a card, showing its text or a color swatch.
 // A subtle button has no background until hovered, and can show a glyph before its text.
-// OnWindow puts a regular button on the window background instead of on a card.
+// OnWindow puts a regular button on the window background, Surface on another color, instead
+// of on a card. An Accent button is filled with the accent color.
 class FlatButton : Control
 {
     public enum Glyphs { None, Play, Stop }
@@ -15,6 +16,8 @@ class FlatButton : Control
     public int Dpi = 96;
     public bool Subtle;
     public bool OnWindow; // sits on the window background instead of on a card
+    public Color Surface = Color.Empty; // or on this color
+    public bool Accent; // filled with the accent color, for the main action
     public int GlyphSize = 16; // at 96 DPI
     public Glyphs Glyph;
     public Color GlyphColor;
@@ -52,7 +55,7 @@ class FlatButton : Control
     protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
     protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
 
-    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(e.Graphics, Width, Height, Render); }
+    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(this, e.Graphics, Width, Height, Render); }
 
     void Render(Graphics g)
     {
@@ -80,13 +83,21 @@ class FlatButton : Control
         }
         else
         {
-            if (OnWindow) Draw.WindowBack(g); else Draw.CardBack(g, Width, Height);
+            if (Surface != Color.Empty) { Draw.WindowBack(g); using (SolidBrush b = new SolidBrush(Surface)) g.FillRectangle(b, 0, 0, Width, Height); }
+            else if (OnWindow) Draw.WindowBack(g);
+            else Draw.CardBack(g, Width, Height);
             using (GraphicsPath p = Draw.Round(r, S(4)))
-            using (SolidBrush b = new SolidBrush(pressed ? Theme.ButtonPressed : hover ? Theme.ButtonHover : Theme.Button))
-            using (Pen pen = new Pen(Theme.ButtonBorder, stroke))
             {
-                g.FillPath(b, p);
-                g.DrawPath(pen, p);
+                if (Accent) // hover and pressed fade the accent a little, as in WinUI
+                    using (SolidBrush b = new SolidBrush(Color.FromArgb(pressed ? 204 : hover ? 230 : 255, Theme.Accent)))
+                        g.FillPath(b, p);
+                else
+                    using (SolidBrush b = new SolidBrush(pressed ? Theme.ButtonPressed : hover ? Theme.ButtonHover : Theme.Button))
+                    using (Pen pen = new Pen(Theme.ButtonBorder, stroke))
+                    {
+                        g.FillPath(b, p);
+                        g.DrawPath(pen, p);
+                    }
             }
 
             if (isSwatch)
@@ -101,7 +112,7 @@ class FlatButton : Control
                 }
             }
             else
-                Draw.Text(g, Text, Font, pressed ? Theme.Secondary : Theme.Fore, r, StringAlignment.Center);
+                Draw.Text(g, Text, Font, Accent ? (Theme.Dark ? Color.Black : Color.White) : pressed ? Theme.Secondary : Theme.Fore, r, StringAlignment.Center);
         }
 
         if (Focused && ShowFocusCues)

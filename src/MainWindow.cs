@@ -27,6 +27,7 @@ class MainWindow : Form
     Row colorRow, imageRow;
     Row[] rows;
     Rectangle hintRect;
+    Dialog dialog; // the open message, or null
     Font small, caption;
     int dpi = 96, rowH;
     bool active, closeHover, closePressed, colorOpen;
@@ -193,6 +194,7 @@ class MainWindow : Form
         int hintLeft = pad + S(16);
         hintRect = new Rectangle(hintLeft, y + qm, quitButton.Left + qm - S(12) - hintLeft, S(32));
         SetSize(width, y + quitButton.Height + S(12));
+        if (dialog != null) dialog.Arrange(dpi, ClientSize, Font);
         Invalidate(true);
     }
 
@@ -302,7 +304,7 @@ class MainWindow : Form
         if (click) Close();
     }
 
-    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(e.Graphics, ClientSize.Width, ClientSize.Height, Render); }
+    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(this, e.Graphics, ClientSize.Width, ClientSize.Height, Render); }
 
     void Render(Graphics g)
     {
@@ -363,7 +365,41 @@ class MainWindow : Form
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Escape) Close();
+        if (e.KeyCode == Keys.Escape) { if (dialog != null) CloseMessage(); else Close(); e.Handled = true; }
         base.OnKeyDown(e);
+    }
+
+    // A message over the window, like WinUI's ContentDialog. The rest of the window is dimmed
+    // and can't be used until OK (or Escape) closes it; only the window's close button still works.
+    public void ShowMessage(string title, string text)
+    {
+        if (dialog != null) CloseMessage();
+        dialog = new Dialog(title, text);
+        dialog.Done += delegate { CloseMessage(); };
+        foreach (Control c in Controls) c.Enabled = false;
+        Controls.Add(dialog);
+        dialog.BringToFront();
+        Draw.Modal = dialog;
+        dialog.Arrange(dpi, ClientSize, Font);
+        Invalidate(true);
+        dialog.Button.Focus();
+    }
+
+    void CloseMessage()
+    {
+        if (dialog == null) return;
+        Draw.Modal = null;
+        Controls.Remove(dialog);
+        dialog.Dispose();
+        dialog = null;
+        foreach (Control c in Controls) c.Enabled = true;
+        Invalidate(true);
+        power.Focus();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        if (dialog != null) Draw.Modal = null;
+        base.OnFormClosed(e);
     }
 }

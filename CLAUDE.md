@@ -30,6 +30,8 @@ so apps keep their color tint on a desktop that looks different.
 - `src/MainWindow.cs`, `Toggle.cs`, `FlatButton.cs`, `ColorPicker.cs`, `Theme.cs`, `Icons.cs`:
   the window, drawn in Windows 11 Settings style with a tall (48 px) custom title bar and a
   Mica backdrop; follows light/dark mode, accent color and per-monitor DPI.
+- `src/Dialog.cs`: messages (like a bad image) as a WinUI ContentDialog-style card inside the
+  window, which is dimmed meanwhile (`Draw.Modal`); there is no separate message box window.
 - `src/Draw.cs`: drawing helpers. On Mica every control draws with GDI+ into a premultiplied
   32-bit buffer and copies it to the window, because plain GDI can't draw alpha.
 - `src/Picture.cs`: image loading (EXIF orientation) and fill-and-crop scaling.

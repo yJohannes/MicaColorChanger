@@ -131,8 +131,9 @@ static class Program
                 if (d.ShowDialog(owner) != DialogResult.OK) return;
                 if (!Picture.CanRead(d.FileName))
                 {
-                    MessageBox.Show(owner, Name + " can't read this image. Choose a JPG, PNG or BMP file.", Name,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ShowMain(); // the message is shown in the window, also when chosen from the tray
+                    window.ShowMessage("Can't open this image",
+                        Name + " can't read \u201C" + Path.GetFileName(d.FileName) + "\u201D. Choose a JPG, PNG or BMP file.");
                     return;
                 }
                 Settings.ImagePath = d.FileName;

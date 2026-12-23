@@ -163,7 +163,7 @@ class ColorPicker : Control
     protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); typed = null; Invalidate(); }
     protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
 
-    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(e.Graphics, Width, Height, Render); }
+    protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(this, e.Graphics, Width, Height, Render); }
 
     void Render(Graphics g)
     {
