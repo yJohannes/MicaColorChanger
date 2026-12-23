@@ -4,19 +4,22 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 // A message in the style of WinUI's ContentDialog, shown inside the window: the rest of the
-// window is dimmed (see Draw.Modal) and this card holds a title, the message and an OK button.
+// window is dimmed (see Draw.Modal) and this card holds a title, the message and its buttons:
+// a close button, and optionally a primary button for the main action.
 // The control is the card itself, clipped to its rounded shape so the dimmed window shows
 // around the corners.
 class Dialog : Control
 {
     readonly string title, message;
-    readonly FlatButton ok = new FlatButton();
+    readonly FlatButton close = new FlatButton(), primary; // primary is null for a plain message
     int dpi = 96, footerH;
     Font titleFont, messageFont;
 
-    public event EventHandler Done;
+    public event Action<bool> Done; // true: the primary button
 
-    public Dialog(string title, string message)
+    public Dialog(string title, string message) : this(title, message, null, "OK") { }
+
+    public Dialog(string title, string message, string primaryText, string closeText)
     {
         this.title = title;
         this.message = message;
@@ -25,13 +28,22 @@ class Dialog : Control
         AccessibleName = title;
         AccessibleDescription = message;
 
-        ok.Text = "OK";
-        ok.Accent = true;
-        ok.Click += delegate { if (Done != null) Done(this, EventArgs.Empty); };
-        Controls.Add(ok);
+        close.Text = closeText;
+        close.Click += delegate { if (Done != null) Done(false); };
+        Controls.Add(close);
+        if (primaryText != null)
+        {
+            primary = new FlatButton();
+            primary.Text = primaryText;
+            primary.Accent = true;
+            primary.Click += delegate { if (Done != null) Done(true); };
+            Controls.Add(primary);
+        }
+        else close.Accent = true;
     }
 
-    public FlatButton Button { get { return ok; } }
+    // The button that gets the focus: the main action.
+    public FlatButton Button { get { return primary ?? close; } }
 
     int S(int v) { return (v * dpi + 48) / 96; }
 
@@ -51,12 +63,19 @@ class Dialog : Control
         using (GraphicsPath p = Draw.Round(new RectangleF(0, 0, w, h), S(8)))
             Region = new Region(p);
 
-        // Like ContentDialog with only a close button: it takes the right half of the footer.
+        // Like ContentDialog: the close button takes the right half of the footer, the primary
+        // button (if any) the left half.
         int m = S(3); // the button's room for its focus ring
-        ok.Dpi = dpi;
-        int bw = (textW - S(8)) / 2;
-        ok.Bounds = new Rectangle(w - pad - bw - m, h - pad - S(32) - m, bw + 2 * m, S(32) + 2 * m);
-        ok.Surface = Footer;
+        int bw = (textW - S(8)) / 2, by = h - pad - S(32) - m;
+        close.Dpi = dpi;
+        close.Bounds = new Rectangle(w - pad - bw - m, by, bw + 2 * m, S(32) + 2 * m);
+        close.Surface = Footer;
+        if (primary != null)
+        {
+            primary.Dpi = dpi;
+            primary.Bounds = new Rectangle(pad - m, by, bw + 2 * m, S(32) + 2 * m);
+            primary.Surface = Footer;
+        }
         Invalidate(true);
     }
 

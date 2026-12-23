@@ -7,7 +7,9 @@ static class Program
 {
     public const int WM_SHOW = 0x8001; // WM_APP + 1: a second copy asks us to show the window
     public const int WM_TRIM = 0x8002; // WM_APP + 2: release memory once the window is gone
+    public const int WM_EXIT = 0x8003; // WM_APP + 3: an update or uninstall asks us to quit
     public const string IpcTitle = "MicaColorChanger.Ipc";
+    public const string MutexName = @"Local\MicaColorChanger";
     public const string Name = "Mica Color Changer"; // shown to users; files and settings use MicaColorChanger
 
     static Cover cover = new Cover();
@@ -16,6 +18,7 @@ static class Program
     static MenuItem onItem, removeItem, startupItem;
     static MainWindow window; // null while closed
     static Ipc ipc;
+    static Mutex single;
     static bool on, dialogOpen;
 
     public static bool IsOn { get { return on; } }
@@ -24,9 +27,13 @@ static class Program
     static void Main(string[] args)
     {
         // "/tray" is used by Start with Windows: no window, and nothing to do if already running.
-        bool quiet = args.Length > 0 && string.Equals(args[0], "/tray", StringComparison.OrdinalIgnoreCase);
+        // "/installed": just installed by another copy, say so. "/uninstall": from Settings > Apps.
+        bool quiet = Has(args, "/tray"), installed = Has(args, "/installed");
+        if (Has(args, "/uninstall")) { Installer.Uninstall(); return; }
+        if (!Installer.IsInstalledCopy && Installer.HandOff(args)) return;
+
         bool first;
-        using (Mutex single = new Mutex(true, @"Local\MicaColorChanger", out first))
+        using (single = new Mutex(true, MutexName, out first))
         {
             if (!first) { if (!quiet) ShowRunningCopy(); return; }
 
@@ -64,10 +71,42 @@ static class Program
             SetOn(true);
             tray.Visible = true;
             if (quiet) Trim();
-            else ShowMain();
+            else
+            {
+                ShowMain();
+                if (installed)
+                    window.ShowMessage("Installed",
+                        Name + " is in the Start menu now, and you can uninstall it in Settings > Apps. " +
+                        "You can delete the file you downloaded.");
+                else if (!Installer.IsInstalledCopy)
+                    window.Ask("Install " + Name + "?",
+                        "It's copied to your user folder and added to the Start menu and to Settings > Apps, " +
+                        "where you can uninstall it. No admin rights needed.\n\nNot now runs it from where it is.",
+                        "Install", "Not now", Install);
+            }
 
             Application.Run();
         }
+    }
+
+    static bool Has(string[] args, string flag)
+    {
+        foreach (string a in args) if (string.Equals(a, flag, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    // Installs this copy, then quits it and starts the installed one, which takes over.
+    static void Install()
+    {
+        if (!Installer.Install(false))
+        {
+            window.ShowMessage("Couldn't install", Name + " couldn't be copied to " + Installer.Folder + ". It keeps running from where it is.");
+            return;
+        }
+        Exit();
+        single.ReleaseMutex(); // let the installed copy start as the only one
+        try { System.Diagnostics.Process.Start(Installer.Exe, "/installed"); }
+        catch (Exception) { }
     }
 
     static void ShowRunningCopy()
@@ -212,6 +251,7 @@ class Ipc : NativeWindow
     {
         if (m.Msg == Program.WM_SHOW) Program.ShowMain();
         else if (m.Msg == Program.WM_TRIM) Program.FreeMemory();
+        else if (m.Msg == Program.WM_EXIT) Program.Exit();
         else base.WndProc(ref m);
     }
 }

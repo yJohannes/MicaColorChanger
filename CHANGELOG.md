@@ -11,4 +11,6 @@ First release.
   image, Start with Windows, How it works and Quit
 - Follows light/dark mode, the accent color and per-monitor DPI
 - Recovers on its own when Explorer restarts
-- Single exe of about 115 KB, about 2 MB of memory and no CPU while idle
+- Installs itself per user, without admin rights: Start menu shortcut, an entry in
+  Settings > Apps with Uninstall, and updates by running a newer download
+- Single exe of about 125 KB, about 2 MB of memory and no CPU while idle

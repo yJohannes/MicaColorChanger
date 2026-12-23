@@ -10,6 +10,9 @@ so apps keep their color tint on a desktop that looks different.
   with `assets\app.ico` as the exe's icon.
 - Running the exe turns the cover on, opens the window and adds the tray icon.
   Running it again while it runs only opens the window of the running copy.
+- A copy that isn't installed offers to install itself (`src/Installer.cs`). If the app is
+  installed, any other copy opens the installed one instead, updating it first when newer.
+  `/installed` (after installing) and `/uninstall` (from Settings > Apps) are the other arguments.
 - `MicaColorChanger.exe /tray` (used by Start with Windows) starts without the window.
 - Exit MicaColorChanger (tray menu or window) before rebuilding, or the exe is locked.
 
@@ -25,7 +28,8 @@ so apps keep their color tint on a desktop that looks different.
 ## Constraints
 
 - C# 5 only: the built-in `csc.exe` rejects newer syntax (`$""`, `?.`, `nameof`, `out var`).
-- Keep it one small exe: no NuGet, SDK, project file, installer or files next to the exe.
+- Keep it one small exe: no NuGet, SDK, project file or files next to the exe. It installs itself
+  per user (no admin, no separate installer).
 - UI is the tray menu plus the one small window. The only other window is the standard
   Windows file picker; the color picker is built into the window (the old Win32 color
   dialog looked out of place).
@@ -53,6 +57,8 @@ so apps keep their color tint on a desktop that looks different.
   target, called through COM vtables. `Draw.Text`/`Draw.Wrapped` queue text during a paint and
   `Draw.Buffered` draws it last; GDI+ text is the fallback. Fonts: Segoe UI Variable (`Draw.UiFont`).
 - `src/Picture.cs`: image loading (EXIF orientation) and fill-and-crop scaling.
+- `src/Installer.cs`: self-install to `%LOCALAPPDATA%\Programs\Mica Color Changer`, Start menu
+  shortcut, Settings > Apps entry (`HKCU\...\Uninstall\MicaColorChanger`), update and uninstall.
 - `src/Settings.cs`: `%APPDATA%\MicaColorChanger\settings.txt` with `color=#RRGGBB` and `image=<path>`.
 - `src/Startup.cs`: Start with Windows via `HKCU\...\CurrentVersion\Run`.
 - `src/Native.cs`: Win32 declarations.
@@ -96,6 +102,8 @@ Confirmed on Windows 11 (build 26300, single 2880×1800 monitor at 200%):
 - [x] Off restores the wallpaper; Exit restores it and removes the tray icon
 - [x] Survives an Explorer restart (cover, Alt+Tab and tray icon)
 - [x] Color and image pickers, fill-and-crop, fallback to color, settings remembered
+- [x] Install, opening the installed copy from another copy, uninstall from Settings > Apps
+- [ ] Update by running a newer copy
 - [ ] Survives a resolution change
 - [ ] Covers all monitors, including mixed DPI
 - [ ] Older desktop layout (Windows 10, Windows 11 before 24H2)

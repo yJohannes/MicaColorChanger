@@ -7,8 +7,8 @@ Why: Windows 11 Mica windows take their tint from the wallpaper. With a black wa
 Mica turns flat gray. Mica Color Changer lets you have a black (or any) desktop and still keep
 the colorful Mica tint from the wallpaper you actually set.
 
-It is a single exe of about 115 KB with no installer and no dependencies. It uses about 2 MB
-of memory and no CPU while idle.
+It is a single exe of about 125 KB that installs itself, with no dependencies and no admin
+rights needed. It uses about 2 MB of memory and no CPU while idle.
 
 ## Features
 
@@ -23,16 +23,21 @@ of memory and no CPU while idle.
 Download `MicaColorChanger.exe` from the Releases page and run it. The exe isn't signed, so
 Windows may show "Windows protected your PC" the first time: choose More info, then Run anyway.
 
+It offers to install itself: it's copied to `%LOCALAPPDATA%\Programs\Mica Color Changer` and
+added to the Start menu and to Settings > Apps. Not now runs it from where it is. To update,
+download the new version and run it: it replaces the installed one.
+
 The cover turns on and a small window opens. Closing the window keeps Mica Color Changer in
-the tray; running the exe again brings the window back. The ⓘ button in the title bar
-explains how it works.
+the tray; opening it again from the Start menu brings the window back. The ⓘ button in the
+title bar explains how it works.
 
 To change the Mica tint, change the real wallpaper in Settings > Personalization > Background.
 
 Your choices are saved in `%APPDATA%\MicaColorChanger\settings.txt`.
 
-To remove Mica Color Changer: turn off Start with Windows, choose Quit in the window (or Exit in
-the tray menu), then delete the exe and `%APPDATA%\MicaColorChanger`.
+To remove Mica Color Changer, uninstall it in Settings > Apps. That also removes Start with
+Windows and your settings. If you didn't install it, choose Quit, turn off Start with Windows
+first, then delete the exe and `%APPDATA%\MicaColorChanger`.
 
 ## Requirements
 

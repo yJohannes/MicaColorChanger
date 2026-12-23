@@ -9,7 +9,7 @@ static class Settings
     public static Color Color = Color.Black;
     public static string ImagePath = "";
 
-    static string Folder
+    public static string Folder
     {
         get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MicaColorChanger"); }
     }

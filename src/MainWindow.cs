@@ -387,11 +387,15 @@ class MainWindow : Form
 
     // A message over the window, like WinUI's ContentDialog. The rest of the window is dimmed
     // and can't be used until OK (or Escape) closes it; only the window's close button still works.
-    public void ShowMessage(string title, string text)
+    public void ShowMessage(string title, string text) { Ask(title, text, null, "OK", null); }
+
+    // A message with a primary button (the main action, run after the message closes) and a
+    // close button. Escape and the close button just close it.
+    public void Ask(string title, string text, string primaryText, string closeText, Action onPrimary)
     {
         if (dialog != null) CloseMessage();
-        dialog = new Dialog(title, text);
-        dialog.Done += delegate { CloseMessage(); };
+        dialog = new Dialog(title, text, primaryText, closeText);
+        dialog.Done += delegate(bool yes) { CloseMessage(); if (yes && onPrimary != null) onPrimary(); };
         foreach (Control c in Controls) c.Enabled = false;
         Controls.Add(dialog);
         dialog.BringToFront();
