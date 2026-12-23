@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-12-23
+
+- Flat-colored logo
+- Shorter README with a screenshot
+
 ## [1.0.0] - 2026-12-23
 
 First release.
