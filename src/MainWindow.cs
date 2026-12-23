@@ -84,7 +84,7 @@ class MainWindow : Form
         power.Text = on ? "Stop" : "Start";
         power.AccessibleName = on ? "Stop the cover" : "Start the cover";
         power.Glyph = on ? FlatButton.Glyphs.Stop : FlatButton.Glyphs.Play;
-        power.GlyphColor = on ? Theme.Critical : Theme.Success;
+        power.GlyphColor = on ? Color.IndianRed : Color.LimeGreen;
         power.Invalidate();
         startupToggle.On = Startup.Enabled;
         colorButton.Swatch = Settings.Color;

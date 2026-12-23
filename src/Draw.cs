@@ -69,6 +69,32 @@ static class Draw
         }
     }
 
+    // A glyph from the Windows icon font (the one WinUI's FontIcon uses): Segoe Fluent Icons on
+    // Windows 11, Segoe MDL2 Assets on Windows 10. Both have a line box exactly one em tall,
+    // so centering the line in a size-by-size box places the glyph as WinUI does.
+    public static void Icon(Graphics g, string glyph, float size, Color color, RectangleF box)
+    {
+        using (Font font = IconFont(size))
+        using (StringFormat f = (StringFormat)StringFormat.GenericTypographic.Clone())
+        using (SolidBrush b = new SolidBrush(color))
+        {
+            f.Alignment = StringAlignment.Center;
+            f.LineAlignment = StringAlignment.Center;
+            // Not LineLimit (on in GenericTypographic): the line is a hair taller than the box,
+            // and LineLimit then draws nothing at all.
+            f.FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip;
+            g.DrawString(glyph, font, b, box, f);
+        }
+    }
+
+    static Font IconFont(float size)
+    {
+        Font font = new Font("Segoe Fluent Icons", size, GraphicsUnit.Pixel);
+        if (font.Name == "Segoe Fluent Icons") return font; // a missing font silently becomes another
+        font.Dispose();
+        return new Font("Segoe MDL2 Assets", size, GraphicsUnit.Pixel);
+    }
+
     public static GraphicsPath Round(RectangleF r, float radius)
     {
         GraphicsPath p = new GraphicsPath();

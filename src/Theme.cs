@@ -8,7 +8,7 @@ static class Theme
     public static bool Mica; // the window has the Mica backdrop; otherwise Back is painted
     public static Color Back, Card, Border, Fore, Secondary, Stroke, Accent, Knob;
     public static Color Button, ButtonHover, ButtonPressed, ButtonBorder;
-    public static Color Subtle, SubtlePressed, Success, Critical;
+    public static Color Subtle, SubtlePressed;
 
     // Windows 11 colors; most are translucent so Mica shows through.
     public static void Load()
@@ -27,8 +27,6 @@ static class Theme
         ButtonBorder = Dark ? Argb(24, 0xFFFFFF) : Argb(30, 0x000000);
         Subtle = Dark ? Argb(15, 0xFFFFFF) : Argb(10, 0x000000);        // hover on a transparent button
         SubtlePressed = Dark ? Argb(11, 0xFFFFFF) : Argb(6, 0x000000);
-        Success = Argb(255, Dark ? 0x6CCB5F : 0x0F7B0F);
-        Critical = Argb(255, Dark ? 0xFF6B6B : 0xC42B1C);
         Accent = Argb(255, Dark ? 0x60CDFF : 0x005FB8);
 
         // Accent palette: 8 RGBA colors from lightest to darkest. Windows 11 uses Light 2 in dark mode, Dark 1 in light mode.

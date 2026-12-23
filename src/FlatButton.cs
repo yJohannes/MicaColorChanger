@@ -72,16 +72,8 @@ class FlatButton : Control
             float x = r.X + (Glyph != Glyphs.None ? pad : S(12));
             if (Glyph != Glyphs.None)
             {
-                float cy = r.Y + r.Height / 2f;
-                using (Pen pen = new Pen(GlyphColor, stroke * 1.5f))
-                {
-                    pen.LineJoin = LineJoin.Round;
-                    if (Glyph == Glyphs.Play)
-                        g.DrawPolygon(pen, new PointF[] { new PointF(x + S(1), cy - gs / 2), new PointF(x + gs, cy), new PointF(x + S(1), cy + gs / 2) });
-                    else
-                        using (GraphicsPath p = Draw.Round(new RectangleF(x + S(1), cy - gs / 2 + S(1), gs - S(2), gs - S(2)), S(2)))
-                            g.DrawPath(pen, p);
-                }
+                string ch = Glyph == Glyphs.Play ? "\uE768" : "\uE71A"; // Play, Stop
+                Draw.Icon(g, ch, gs, GlyphColor, new RectangleF(x, r.Y + (r.Height - gs) / 2, gs, gs));
                 x += gs + pad;
             }
             Draw.Text(g, Text, Font, pressed ? Theme.Secondary : Theme.Fore, new RectangleF(x, r.Y, r.Right - x, r.Height), StringAlignment.Near);
