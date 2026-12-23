@@ -1,0 +1,9 @@
+# Build output
+*.exe
+*.pdb
+
+# Editors and OS
+.vs/
+.vscode/
+Thumbs.db
+desktop.ini
