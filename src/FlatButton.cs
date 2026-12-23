@@ -15,6 +15,7 @@ class FlatButton : Control
     public int Dpi = 96;
     public bool Subtle;
     public bool OnWindow; // sits on the window background instead of on a card
+    public int GlyphSize = 16; // at 96 DPI
     public Glyphs Glyph;
     public Color GlyphColor;
 
@@ -66,10 +67,12 @@ class FlatButton : Control
                 using (GraphicsPath p = Draw.Round(r, S(4)))
                 using (SolidBrush b = new SolidBrush(pressed ? Theme.SubtlePressed : Theme.Subtle))
                     g.FillPath(b, p);
-            float x = r.X + S(16); // same inset as the text in the cards
+            float gs = S(GlyphSize);
+            float pad = (r.Height - gs) / 2; // the same padding on all sides of the glyph
+            float x = r.X + (Glyph != Glyphs.None ? pad : S(12));
             if (Glyph != Glyphs.None)
             {
-                float gs = S(16), cy = r.Y + r.Height / 2f;
+                float cy = r.Y + r.Height / 2f;
                 using (Pen pen = new Pen(GlyphColor, stroke * 1.5f))
                 {
                     pen.LineJoin = LineJoin.Round;
@@ -79,7 +82,7 @@ class FlatButton : Control
                         using (GraphicsPath p = Draw.Round(new RectangleF(x + S(1), cy - gs / 2 + S(1), gs - S(2), gs - S(2)), S(2)))
                             g.DrawPath(pen, p);
                 }
-                x += gs + S(8);
+                x += gs + pad;
             }
             Draw.Text(g, Text, Font, pressed ? Theme.Secondary : Theme.Fore, new RectangleF(x, r.Y, r.Right - x, r.Height), StringAlignment.Near);
         }

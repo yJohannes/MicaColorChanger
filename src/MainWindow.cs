@@ -48,6 +48,7 @@ class MainWindow : Form
         rows = new Row[] { colorRow, imageRow, new Row("Start with Windows", startupToggle) };
 
         power.Subtle = true;
+        power.GlyphSize = 20;
         startupToggle.AccessibleName = "Start with Windows";
         colorButton.AccessibleName = "Show color picker";
         chooseButton.Text = "Choose\u2026";
@@ -127,7 +128,7 @@ class MainWindow : Form
         dpi = newDpi;
         Font = new Font("Segoe UI", 14f * dpi / 96f, GraphicsUnit.Pixel);
         small = new Font("Segoe UI", 12f * dpi / 96f, GraphicsUnit.Pixel);
-        caption = new Font("Segoe UI", 12f * dpi / 96f, FontStyle.Bold, GraphicsUnit.Pixel);
+        caption = new Font("Segoe UI", 13f * dpi / 96f, FontStyle.Bold, GraphicsUnit.Pixel);
 
         int width = S(400), pad = S(16), gap = S(4);
         rowH = S(60);
@@ -174,12 +175,13 @@ class MainWindow : Form
             y += row.Card.Height + gap;
         }
 
-        // Start/Stop at the left of the title bar, as wide as the longer of its two labels.
-        // Its edge lines up with the cards, its glyph with the text in them.
+        // Start/Stop at the top left of the title bar, as far from the top edge as from the left,
+        // as wide as the longer of its two labels. The 20 px glyph has 9 px on every side, and
+        // the text as much after it. The control is 3 px larger all round for the focus ring.
         power.Dpi = dpi;
         int textW = Math.Max(TextRenderer.MeasureText("Start", Font).Width, TextRenderer.MeasureText("Stop", Font).Width);
-        power.Size = new Size(S(16) + S(16) + S(8) + textW + S(16) + 2 * S(3), S(32) + 2 * S(3));
-        power.Location = new Point(pad - S(3), (S(TitleH) - power.Height) / 2);
+        int fm = S(3), visibleH = S(9) + S(20) + S(9), edge = (S(TitleH) - visibleH) / 2;
+        power.Bounds = new Rectangle(edge - fm, edge - fm, S(9) + S(20) + S(9) + textW + S(9) + 2 * fm, visibleH + 2 * fm);
 
         // Footer: Quit at the right, lined up with the cards' right edge, and at its left two lines
         // that say how closing and quitting differ, lined up with the text in the cards.
