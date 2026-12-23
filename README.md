@@ -12,7 +12,8 @@ rights needed. It uses about 2 MB of memory and no CPU while idle.
 
 ## Features
 
-- Cover the desktop behind the icons with any color, or a JPG, PNG or BMP image
+- Cover the desktop behind the icons with any color, or an image: JPG, PNG, BMP, GIF, TIFF,
+  WebP, and HEIC or AVIF with their Microsoft Store extensions
 - Images fill each monitor separately, cropped, never stretched
 - Tray icon and a small Windows 11-style window: Start/Stop, color, image, Start with Windows
 - Follows light/dark mode, your accent color and display scaling

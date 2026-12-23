@@ -162,7 +162,7 @@ static class Program
             using (OpenFileDialog d = new OpenFileDialog())
             {
                 d.Title = "Choose an image";
-                d.Filter = "Images (*.jpg, *.png, *.bmp)|*.jpg;*.jpeg;*.png;*.bmp";
+                d.Filter = Picture.Filter;
                 string dir = "";
                 try { if (Settings.ImagePath.Length > 0) dir = Path.GetDirectoryName(Settings.ImagePath); }
                 catch (Exception) { }
@@ -171,8 +171,7 @@ static class Program
                 if (!Picture.CanRead(d.FileName))
                 {
                     ShowMain(); // the message is shown in the window, also when chosen from the tray
-                    window.ShowMessage("Can't open this image",
-                        Name + " can't read \u201C" + Path.GetFileName(d.FileName) + "\u201D. Choose a JPG, PNG or BMP file.");
+                    window.ShowMessage("Can't open this image", WhyUnreadable(d.FileName));
                     return;
                 }
                 Settings.ImagePath = d.FileName;
@@ -180,6 +179,20 @@ static class Program
             }
         }
         finally { dialogOpen = false; Trim(); }
+    }
+
+    // Names what the file really is when that explains it: a .jpg is often WebP, HEIC or AVIF,
+    // which need a decoder from the Microsoft Store if Windows doesn't have one yet.
+    static string WhyUnreadable(string path)
+    {
+        string file = "\u201C" + Path.GetFileName(path) + "\u201D", kind = Picture.Kind(path);
+        string store = kind == "HEIC" ? "HEIF Image Extensions" : kind == "AVIF" ? "AV1 Video Extension" : kind == "WebP" ? "Webp Image Extensions" : null;
+        if (store != null)
+            return file + " is a " + kind + " image, and Windows can't open " + kind + " images yet. " +
+                "Install " + store + " from the Microsoft Store, then choose it again.";
+        if (kind != null)
+            return file + " is a " + kind + " image, but it seems damaged or uses a variant Windows can't read.";
+        return Name + " can't read " + file + ". Choose a JPG, PNG, BMP, GIF, TIFF, WebP, HEIC or AVIF image.";
     }
 
     public static void RemoveImage()

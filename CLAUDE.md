@@ -58,7 +58,9 @@ so apps keep their color tint on a desktop that looks different.
 - `src/Text.cs`: text with DirectWrite (as WinUI draws it) through a software Direct2D DC render
   target, called through COM vtables. `Draw.Text`/`Draw.Wrapped` queue text during a paint and
   `Draw.Buffered` draws it last; GDI+ text is the fallback. Fonts: Segoe UI Variable (`Draw.UiFont`).
-- `src/Picture.cs`: image loading (EXIF orientation) and fill-and-crop scaling.
+- `src/Picture.cs`: image loading (EXIF orientation) and fill-and-crop scaling. GDI+ first, then
+  WIC (`PresentationCore`, built into .NET; `build.cmd` references it) for WebP, HEIC, AVIF and
+  files GDI+ rejects. `Kind` sniffs the real format for the error message.
 - `src/Installer.cs`: self-install to `%LOCALAPPDATA%\Programs\Mica Color Changer`, Start menu
   shortcut, Settings > Apps entry (`HKCU\...\Uninstall\MicaColorChanger`), update and uninstall.
 - `src/Settings.cs`: `%APPDATA%\MicaColorChanger\settings.txt` with `color=#RRGGBB` and `image=<path>`.
