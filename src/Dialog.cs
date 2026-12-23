@@ -40,16 +40,11 @@ class Dialog : Control
     {
         dpi = newDpi;
         if (titleFont != null) { titleFont.Dispose(); messageFont.Dispose(); }
-        titleFont = new Font("Segoe UI Semibold", 20f * dpi / 96f, GraphicsUnit.Pixel);
-        if (titleFont.Name != "Segoe UI Semibold") { titleFont.Dispose(); titleFont = new Font("Segoe UI", 20f * dpi / 96f, FontStyle.Bold, GraphicsUnit.Pixel); }
-        messageFont = new Font(font.FontFamily, font.Size, font.Style, GraphicsUnit.Pixel);
+        titleFont = Draw.TitleFont(20f * dpi / 96f);
+        messageFont = Draw.UiFont(14f * dpi / 96f, FontStyle.Regular);
 
         int pad = S(24), w = Math.Min(S(548), client.Width - 2 * S(16));
-        int textW = w - 2 * pad, messageH;
-        using (Bitmap b = new Bitmap(1, 1))
-        using (Graphics g = Graphics.FromImage(b))
-        using (StringFormat f = Wrapping())
-            messageH = (int)Math.Ceiling(g.MeasureString(message, messageFont, textW, f).Height);
+        int textW = w - 2 * pad, messageH = Draw.TextHeight(message, messageFont, textW);
         footerH = pad + S(32) + pad;
         int h = pad + S(28) + S(12) + messageH + pad + footerH;
         Bounds = new Rectangle((client.Width - w) / 2, (client.Height - h) / 2, w, h);
@@ -63,14 +58,6 @@ class Dialog : Control
         ok.Bounds = new Rectangle(w - pad - bw - m, h - pad - S(32) - m, bw + 2 * m, S(32) + 2 * m);
         ok.Surface = Footer;
         Invalidate(true);
-    }
-
-    static StringFormat Wrapping()
-    {
-        StringFormat f = (StringFormat)StringFormat.GenericTypographic.Clone();
-        f.FormatFlags = 0; // wrap at words; no LineLimit, which can drop the last line
-        f.Trimming = StringTrimming.None;
-        return f;
     }
 
     static Color Body { get { return Theme.Dark ? Color.FromArgb(0x2B, 0x2B, 0x2B) : Color.White; } }
@@ -106,9 +93,7 @@ class Dialog : Control
         float textW = Width - 2 * pad, y = pad;
         Draw.Text(g, title, titleFont, Theme.Fore, new RectangleF(pad, y, textW, S(28)), StringAlignment.Near);
         y += S(28) + S(12);
-        using (StringFormat f = Wrapping())
-        using (SolidBrush b = new SolidBrush(Theme.Fore))
-            g.DrawString(message, messageFont, b, new RectangleF(pad, y, textW, Height - footerH - y), f);
+        Draw.Wrapped(g, message, messageFont, Theme.Fore, new RectangleF(pad, y, textW, Height - footerH - y));
     }
 
     protected override void Dispose(bool disposing)

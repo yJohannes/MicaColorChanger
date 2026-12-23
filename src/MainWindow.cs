@@ -20,9 +20,13 @@ class MainWindow : Form
     }
 
     const int TitleH = 48, CloseW = 46; // tall title bar, at 96 DPI
+    const string HowItWorks = "MicaColorChanger covers your desktop with the color or image you choose here. " +
+        "Your real wallpaper stays set in Windows underneath it.\n\n" +
+        "Mica in your apps takes its tint from that real wallpaper. To change the tint, change the wallpaper " +
+        "in Settings > Personalization > Background.";
 
     Toggle startupToggle = new Toggle();
-    FlatButton power = new FlatButton(), colorButton = new FlatButton(), chooseButton = new FlatButton(), removeButton = new FlatButton(), quitButton = new FlatButton();
+    FlatButton power = new FlatButton(), colorButton = new FlatButton(), chooseButton = new FlatButton(), removeButton = new FlatButton(), quitButton = new FlatButton(), infoButton = new FlatButton();
     ColorPicker picker = new ColorPicker();
     Row colorRow, imageRow;
     Row[] rows;
@@ -43,9 +47,9 @@ class MainWindow : Form
         KeyPreview = true;
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.Opaque | ControlStyles.ResizeRedraw, true);
 
-        colorRow = new Row("Color", colorButton);
+        colorRow = new Row("Desktop color", colorButton);
         colorRow.Panel = picker;
-        imageRow = new Row("Image", chooseButton, removeButton);
+        imageRow = new Row("Desktop image", chooseButton, removeButton);
         rows = new Row[] { colorRow, imageRow, new Row("Start with Windows", startupToggle) };
 
         power.Subtle = true;
@@ -59,6 +63,10 @@ class MainWindow : Form
         quitButton.Text = "Quit";
         quitButton.OnWindow = true;
         quitButton.AccessibleName = "Quit: remove the cover and the tray icon";
+        infoButton.Caption = true;
+        infoButton.Glyph = FlatButton.Glyphs.Info;
+        infoButton.GlyphSize = 16;
+        infoButton.AccessibleName = "How it works";
 
         power.Click += delegate { Program.SetOn(!Program.IsOn); };
         startupToggle.Changed += delegate { Program.SetStartup(startupToggle.On); };
@@ -67,8 +75,9 @@ class MainWindow : Form
         chooseButton.Click += delegate { Program.ChooseImage(this); };
         removeButton.Click += delegate { Program.RemoveImage(); };
         quitButton.Click += delegate { Program.Exit(); };
+        infoButton.Click += delegate { ShowMessage("How it works", HowItWorks); };
 
-        Control[] tabOrder = { power, colorButton, picker, removeButton, chooseButton, startupToggle, quitButton };
+        Control[] tabOrder = { power, infoButton, colorButton, picker, removeButton, chooseButton, startupToggle, quitButton };
         for (int i = 0; i < tabOrder.Length; i++) tabOrder[i].TabIndex = i;
         Controls.AddRange(tabOrder);
 
@@ -86,6 +95,8 @@ class MainWindow : Form
         power.AccessibleName = on ? "Stop the cover" : "Start the cover";
         power.Glyph = on ? FlatButton.Glyphs.Stop : FlatButton.Glyphs.Play;
         power.GlyphColor = on ? Color.IndianRed : Color.LimeGreen;
+        infoButton.GlyphColor = Theme.Fore;
+        infoButton.Invalidate();
         power.Invalidate();
         startupToggle.On = Startup.Enabled;
         colorButton.Swatch = Settings.Color;
@@ -127,9 +138,9 @@ class MainWindow : Form
     void Relayout(int newDpi)
     {
         dpi = newDpi;
-        Font = new Font("Segoe UI", 14f * dpi / 96f, GraphicsUnit.Pixel);
-        small = new Font("Segoe UI", 12f * dpi / 96f, GraphicsUnit.Pixel);
-        caption = new Font("Segoe UI", 13f * dpi / 96f, FontStyle.Bold, GraphicsUnit.Pixel);
+        Font = Draw.UiFont(14f * dpi / 96f, FontStyle.Regular);
+        small = Draw.UiFont(12f * dpi / 96f, FontStyle.Regular);
+        caption = Draw.UiFont(13f * dpi / 96f, FontStyle.Bold);
 
         int width = S(400), pad = S(16), gap = S(4);
         rowH = S(60);
@@ -183,6 +194,10 @@ class MainWindow : Form
         int textW = Math.Max(TextRenderer.MeasureText("Start", Font).Width, TextRenderer.MeasureText("Stop", Font).Width);
         int fm = S(3), visibleH = S(9) + S(20) + S(9), edge = (S(TitleH) - visibleH) / 2;
         power.Bounds = new Rectangle(edge - fm, edge - fm, S(9) + S(20) + S(9) + textW + S(9) + 2 * fm, visibleH + 2 * fm);
+
+        // How it works: left of the close button and the same size.
+        infoButton.Dpi = dpi;
+        infoButton.Bounds = new Rectangle(width - 2 * S(CloseW), 0, S(CloseW), S(TitleH));
 
         // Footer: Quit at the right, lined up with the cards' right edge, and at its left two lines
         // that say how closing and quitting differ, lined up with the text in the cards.
@@ -270,6 +285,7 @@ class MainWindow : Form
         {
             Theme.Load(); // light/dark mode or accent color changed
             ApplyFrame();
+            Sync();
             Invalidate(true);
         }
         base.WndProc(ref m);

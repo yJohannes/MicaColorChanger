@@ -6,10 +6,11 @@ using System.Windows.Forms;
 // A Windows 11-style button on a card, showing its text or a color swatch.
 // A subtle button has no background until hovered, and can show a glyph before its text.
 // OnWindow puts a regular button on the window background, Surface on another color, instead
-// of on a card. An Accent button is filled with the accent color.
+// of on a card. An Accent button is filled with the accent color. A Caption button sits in the
+// title bar next to the close button and looks like it: square, full height, only a glyph.
 class FlatButton : Control
 {
-    public enum Glyphs { None, Play, Stop }
+    public enum Glyphs { None, Play, Stop, Info }
 
     bool hover, pressed, isSwatch;
     Color swatch;
@@ -18,6 +19,7 @@ class FlatButton : Control
     public bool OnWindow; // sits on the window background instead of on a card
     public Color Surface = Color.Empty; // or on this color
     public bool Accent; // filled with the accent color, for the main action
+    public bool Caption; // a title bar button like the close button: square, its glyph centered
     public int GlyphSize = 16; // at 96 DPI
     public Glyphs Glyph;
     public Color GlyphColor;
@@ -57,11 +59,30 @@ class FlatButton : Control
 
     protected override void OnPaint(PaintEventArgs e) { Draw.Buffered(this, e.Graphics, Width, Height, Render); }
 
+    string GlyphChar
+    {
+        get { return Glyph == Glyphs.Play ? "\uE768" : Glyph == Glyphs.Stop ? "\uE71A" : "\uE946"; } // Play, Stop, Info
+    }
+
     void Render(Graphics g)
     {
         float stroke = Math.Max(1f, Dpi / 96f);
         int m = S(3); // room for the focus ring
         RectangleF r = new RectangleF(m + stroke / 2, m + stroke / 2, Width - 2 * m - stroke, Height - 2 * m - stroke);
+
+        if (Caption)
+        {
+            Draw.WindowBack(g);
+            if (hover || pressed)
+                using (SolidBrush b = new SolidBrush(pressed ? Theme.SubtlePressed : Theme.Subtle))
+                    g.FillRectangle(b, 0, 0, Width, Height);
+            float cs = S(GlyphSize);
+            Draw.Icon(g, GlyphChar, cs, GlyphColor, new RectangleF((Width - cs) / 2, (Height - cs) / 2, cs, cs));
+            if (Focused && ShowFocusCues)
+                using (Pen pen = new Pen(Theme.Fore, stroke * 2))
+                    g.DrawRectangle(pen, m + stroke, m + stroke, Width - 2 * m - 2 * stroke, Height - 2 * m - 2 * stroke);
+            return;
+        }
 
         if (Subtle)
         {
@@ -75,8 +96,7 @@ class FlatButton : Control
             float x = r.X + (Glyph != Glyphs.None ? pad : S(12));
             if (Glyph != Glyphs.None)
             {
-                string ch = Glyph == Glyphs.Play ? "\uE768" : "\uE71A"; // Play, Stop
-                Draw.Icon(g, ch, gs, GlyphColor, new RectangleF(x, r.Y + (r.Height - gs) / 2, gs, gs));
+                Draw.Icon(g, GlyphChar, gs, GlyphColor, new RectangleF(x, r.Y + (r.Height - gs) / 2, gs, gs));
                 x += gs + pad;
             }
             Draw.Text(g, Text, Font, pressed ? Theme.Secondary : Theme.Fore, new RectangleF(x, r.Y, r.Right - x, r.Height), StringAlignment.Near);

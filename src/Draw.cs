@@ -76,6 +76,50 @@ static class Draw
         }
     }
 
+    // Text that wraps at words, from the top of r. TextHeight gives the height it needs.
+    public static void Wrapped(Graphics g, string s, Font font, Color color, RectangleF r)
+    {
+        using (StringFormat f = Wrapping())
+        using (SolidBrush b = new SolidBrush(color))
+            g.DrawString(s, font, b, r, f);
+    }
+
+    public static int TextHeight(string s, Font font, int width)
+    {
+        using (Bitmap b = new Bitmap(1, 1))
+        using (Graphics g = Graphics.FromImage(b))
+        using (StringFormat f = Wrapping())
+            return (int)Math.Ceiling(g.MeasureString(s, font, width, f).Height);
+    }
+
+    static StringFormat Wrapping()
+    {
+        StringFormat f = (StringFormat)StringFormat.GenericTypographic.Clone();
+        f.FormatFlags = 0; // wrap at words; no LineLimit, which can drop the last line
+        f.Trimming = StringTrimming.None;
+        return f;
+    }
+
+    // WinUI 3's text font: Segoe UI Variable on Windows 11 (Text for body sizes, Display for
+    // large titles), Segoe UI on Windows 10. GDI+ cuts family names at 31 characters.
+    public static Font UiFont(float px, FontStyle style)
+    {
+        return Named("Segoe UI Variable Text", "Segoe UI", px, style);
+    }
+
+    public static Font TitleFont(float px)
+    {
+        return Named("Segoe UI Variable Display Semib", "Segoe UI Semibold", px, FontStyle.Regular);
+    }
+
+    static Font Named(string name, string fallback, float px, FontStyle style)
+    {
+        Font font = new Font(name, px, style, GraphicsUnit.Pixel);
+        if (font.Name == name) return font; // a missing font silently becomes another
+        font.Dispose();
+        return new Font(fallback, px, style, GraphicsUnit.Pixel);
+    }
+
     // A glyph from the Windows icon font (the one WinUI's FontIcon uses): Segoe Fluent Icons on
     // Windows 11, Segoe MDL2 Assets on Windows 10. Both have a line box exactly one em tall,
     // so centering the line in a size-by-size box places the glyph as WinUI does.
