@@ -13,10 +13,19 @@ so apps keep their color tint on a desktop that looks different.
 - `MicaColorChanger.exe /tray` (used by Start with Windows) starts without the window.
 - Exit MicaColorChanger (tray menu or window) before rebuilding, or the exe is locked.
 
+## Release
+
+- Version: `src/AssemblyInfo.cs` (shown in the exe's details and the How it works dialog).
+- Raise it, add a `CHANGELOG.md` section, merge to `main`, push a `vX.Y.Z` tag on `main`.
+  `.github/workflows/build.yml` (runs on GitHub) builds pushes to `main` and pull requests; for a
+  tag on `main` it checks the tag against `AssemblyInformationalVersion` and publishes a release
+  with the exe and the changelog section.
+- Text files are CRLF in the working tree (`.gitattributes`).
+
 ## Constraints
 
 - C# 5 only: the built-in `csc.exe` rejects newer syntax (`$""`, `?.`, `nameof`, `out var`).
-- Keep it one small exe: no NuGet, SDK, project file, installer or extra files.
+- Keep it one small exe: no NuGet, SDK, project file, installer or files next to the exe.
 - UI is the tray menu plus the one small window. The only other window is the standard
   Windows file picker; the color picker is built into the window (the old Win32 color
   dialog looked out of place).
@@ -26,6 +35,7 @@ so apps keep their color tint on a desktop that looks different.
 
 ## Layout
 
+- `src/AssemblyInfo.cs`: name and version.
 - `src/Program.cs`: entry point, single instance, tray menu, pickers, memory trimming.
 - `src/Cover.cs`: the window between the wallpaper and the icons, and its painting.
 - `src/Icons.cs`: the logo, drawn at runtime (tray on/off, window). A dark square (the covered
@@ -72,7 +82,7 @@ back to the color.
 Single instance: a mutex (`Local\MicaColorChanger`); a second copy finds the hidden message-only
 window titled `MicaColorChanger.Ipc` and posts it `WM_APP+1` to show the window. After the window
 closes or a picker returns, `WM_APP+2` triggers a GC and a working-set trim, so the idle
-app sits around 1 MB.
+app sits around 2 MB.
 
 The tray icon re-adds itself after Explorer restarts (WinForms `NotifyIcon` handles
 `TaskbarCreated`).

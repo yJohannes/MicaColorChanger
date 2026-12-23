@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Windows-only project: text files are CRLF in the working tree (cmd.exe scripts need it), LF in git.
+* text=auto eol=crlf
+*.png binary
+*.ico binary

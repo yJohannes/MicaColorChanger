@@ -20,10 +20,10 @@ class MainWindow : Form
     }
 
     const int TitleH = 48, CloseW = 46; // tall title bar, at 96 DPI
-    const string HowItWorks = "MicaColorChanger covers your desktop with the color or image you choose here. " +
+    static readonly string HowItWorks = "MicaColorChanger covers your desktop with the color or image you choose here. " +
         "Your real wallpaper stays set in Windows underneath it.\n\n" +
         "Mica in your apps takes its tint from that real wallpaper. To change the tint, change the wallpaper " +
-        "in Settings > Personalization > Background.";
+        "in Settings > Personalization > Background.\n\nVersion " + Application.ProductVersion;
 
     Toggle startupToggle = new Toggle();
     FlatButton power = new FlatButton(), colorButton = new FlatButton(), chooseButton = new FlatButton(), removeButton = new FlatButton(), quitButton = new FlatButton(), infoButton = new FlatButton();
